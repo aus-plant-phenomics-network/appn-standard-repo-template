@@ -1,0 +1,59 @@
+# lintr configuration — §5: linter is lintr, style is the tidyverse style guide.
+#
+#   lintr::lint_package()          check everything
+#   lintr::lint("R/thing.R")       check one file
+#
+# Formatting is styler's job (§2.5); the linters kept here are the ones that
+# catch mistakes a formatter cannot see. Rules that mirror a written standard
+# cite it.
+linters: linters_with_defaults(
+    line_length_linter(88),
+
+    # --- §5 naming -----------------------------------------------------------
+    # snake_case everywhere. `.` as a word separator collides with S3 dispatch.
+    object_name_linter(styles = c("snake_case", "SNAKE_CASE")),
+    object_length_linter(length = 30),
+
+    # --- §5 hard rules -------------------------------------------------------
+    # Assign with <-, never =.
+    assignment_linter(allow_cascading_assign = FALSE),
+    # Never setwd(), attach(), or rm(list = ls()) in committed code.
+    undesirable_function_linter(fun = c(
+      setwd = "use the here package or project-relative paths (§5)",
+      attach = "attach() makes the search path unpredictable (§5)",
+      detach = "a symptom of attach(); remove both (§5)",
+      sapply = "use vapply(), which asserts the return type (§5)",
+      library = "package code uses :: plus a DESCRIPTION Imports: entry (§5)",
+      require = "use ::, or requireNamespace() in a Suggests-gated code path (§5)",
+      source = "source() in package code hides dependencies (§5)",
+      print = "print() is not logging; use message()/warning() (§3.7)",
+      set.seed = "seed the analysis script, not the package function (§5)"
+    )),
+    undesirable_operator_linter(),
+
+    # --- §3.13 style fundamentals -------------------------------------------
+    commented_code_linter(),
+    todo_comment_linter(todo = c("todo", "fixme")),
+    seq_linter(),
+    vector_logic_linter(),
+    T_and_F_symbol_linter(),
+    semicolon_linter(),
+    expect_type_linter(),
+    expect_s3_class_linter(),
+    implicit_integer_linter(),
+    paste_linter(),
+    absolute_path_linter(),
+    nonportable_path_linter(),
+
+    # styler owns these — do not let the linter fight the formatter.
+    indentation_linter = NULL,
+    trailing_whitespace_linter = NULL,
+    spaces_left_parentheses_linter = NULL
+  )
+exclusions: list(
+    "renv",
+    "tests/testthat.R",
+    "inst",
+    "data-raw" = list(commented_code_linter = Inf)
+  )
+encoding: "UTF-8"

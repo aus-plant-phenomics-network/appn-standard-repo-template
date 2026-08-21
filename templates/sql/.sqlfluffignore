@@ -1,0 +1,5 @@
+target/
+dbt_packages/
+macros/generated/
+# Vendored or tool-generated migrations keep the generator's formatting.
+migrations/versions/

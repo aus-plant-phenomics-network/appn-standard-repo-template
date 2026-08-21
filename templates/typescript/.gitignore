@@ -1,0 +1,33 @@
+# Node/TypeScript-specific. Append the shared .gitignore (secrets, data,
+# editors, OS) from templates/shared/.gitignore.
+
+node_modules/
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.turbo/
+.vite/
+*.tsbuildinfo
+
+coverage/
+.nyc_output/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# Package manager debris — the LOCKFILE is committed (§3.8), these are not.
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.yarn/cache/
+.yarn/install-state.gz
+
+.eslintcache
+.parcel-cache/

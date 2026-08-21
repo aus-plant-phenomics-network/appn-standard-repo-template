@@ -1,0 +1,9 @@
+# This repository holds templates, not a running project. The only things that
+# should ever appear here are artefacts from testing the scaffolding.
+__pycache__/
+*.py[cod]
+.DS_Store
+*.log
+
+# Scratch output from ./scripts/new-repo.sh
+/scratch/

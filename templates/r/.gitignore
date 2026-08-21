@@ -1,0 +1,36 @@
+# R-specific. Append the shared .gitignore (secrets, data, editors, OS) from
+# templates/shared/.gitignore.
+
+# --- Session state: never commit ---
+# .RData restores stale objects into a "fresh" session and hides state bugs
+# (§5). Restart R instead.
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+
+# --- Build artefacts ---
+*.Rcheck/
+*.tar.gz
+*.Rout
+src/*.o
+src/*.so
+src/*.dll
+
+# --- renv: the LOCKFILE is committed, the library is not (§3.8) ---
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/sandbox/
+renv/staging/
+!renv/activate.R
+!renv/settings.json
+
+# --- Tooling ---
+styler/
+.Renviron
+coverage.html
+lcov.info
+docs/          # pkgdown output; rebuild it, do not commit it

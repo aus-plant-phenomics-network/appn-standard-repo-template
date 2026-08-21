@@ -1,0 +1,80 @@
+# §6: every model or view has a description and, at minimum, uniqueness and
+# not-null assertions on its key, run as part of the pipeline — not only in CI.
+version: 2
+
+sources:
+  - name: appn_portal
+    description: Raw tables replicated from the APPN data portal database.
+    database: raw
+    schema: appn_portal
+    freshness:
+      warn_after: { count: 6, period: hour }
+      error_after: { count: 24, period: hour }
+    loaded_at_field: updated_at
+    tables:
+      - name: measurement
+        description: One row per recorded measurement, including soft-deleted rows.
+      - name: dataset
+        description: One row per dataset registered in the portal.
+
+models:
+  - name: stg_appn_portal__measurement
+    description: >
+      Measurements from the portal, renamed and cast. One-to-one with the source
+      table apart from soft-deleted rows, which are excluded.
+    columns:
+      - name: measurement_id
+        description: Source-scoped identifier for the measurement.
+        tests: [unique, not_null]
+      - name: dataset_id
+        description: Dataset this measurement belongs to.
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_dataset')
+              field: dataset_id
+      - name: recorded_at
+        description: When the measurement was taken (UTC).
+        tests: [not_null]
+      - name: is_valid
+        description: Whether the portal's own validation passed.
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+              quote: false
+
+  - name: int_measurements_deduplicated
+    description: >
+      Latest version of each measurement. The portal re-sends a corrected
+      measurement under the same identifier, so we keep the highest updated_at.
+    columns:
+      - name: measurement_id
+        tests: [unique, not_null]
+
+  - name: fct_measurement
+    description: One row per measurement, joined to its dataset and project.
+    columns:
+      - name: measurement_id
+        tests: [unique, not_null]
+      - name: dataset_id
+        tests: [not_null]
+      - name: value_numeric
+        description: The recorded value. Negative values are a known data error upstream.
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              inclusive: true
+              config:
+                severity: warn
+
+  - name: dim_dataset
+    description: One row per dataset.
+    columns:
+      - name: dataset_id
+        tests: [unique, not_null]
+      - name: reference_code
+        description: Human-facing identifier, format ABC-123456.
+        tests: [unique, not_null]
+      - name: is_embargoed
+        tests: [not_null]

@@ -1,0 +1,44 @@
+# --- Secrets and credentials: never commit (§3.3, §3.9) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+.netrc
+
+# --- Research data and large artefacts ---
+# Data lives in object storage, not git. Use Git LFS only where versioning a
+# binary is genuinely required.
+data/
+*.csv
+*.parquet
+*.sqlite
+*.db
+*.dump
+*.sql.gz
+!tests/**/*.csv
+!tests/**/*.parquet
+
+# --- Local environment and tooling ---
+.direnv/
+.tool-versions.local
+
+# --- Editors and OS ---
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.shared.json
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Logs and scratch ---
+*.log
+logs/
+tmp/
+scratch/

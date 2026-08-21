@@ -1,0 +1,12 @@
+# Generated or vendored — do not reformat.
+dist/
+build/
+coverage/
+node_modules/
+.next/
+*.min.js
+package-lock.json
+pnpm-lock.yaml
+CHANGELOG.md
+playwright-report/
+test-results/

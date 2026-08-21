@@ -1,0 +1,32 @@
+# Example configuration. NEVER put real secrets in this directory (§3.1, §3.9).
+# The shape must be identical across environments; only values change (§9.1).
+#
+# Validated against a schema at startup — the application fails immediately, and
+# names the offending key, rather than failing at first use (§3.7).
+
+app:
+  name: {{repo-name}}
+  # Quote values that YAML would otherwise read as booleans or numbers (§9.1).
+  environment: "production"
+  log_level: "INFO"
+
+upstream:
+  endpoint: "https://example.invalid/api/v1"
+  # Upstream returns 429 above 5 req/s with no Retry-After header, so we
+  # self-limit rather than react. Do not raise without checking with the owner.
+  requests_per_second: 4
+  timeout_seconds: 30
+  max_retries: 5
+
+database:
+  host: "localhost"
+  port: 5432
+  name: "appn_example"
+  # Credentials come from the environment or a secrets manager, never from here.
+  user: "${APPN_DB_USER}"
+  password: "${APPN_DB_PASSWORD}"
+  pool_size: 10
+
+storage:
+  bucket: "appn-example-artefacts"
+  prefix: "ingest/"

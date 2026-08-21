@@ -1,0 +1,10 @@
+# Shell-specific. Append the shared .gitignore (secrets, data, editors, OS)
+# from templates/shared/.gitignore.
+
+# bats temporary directories, when a run is interrupted
+.bats-tmp/
+*.bats.log
+
+# Downloaded tooling — install it, do not vendor it
+bin/shfmt
+bin/shellcheck

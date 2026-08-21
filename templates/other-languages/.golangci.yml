@@ -1,0 +1,57 @@
+# golangci-lint — §10.1: gofmt + Effective Go.
+#
+#   golangci-lint run ./...
+#
+# gofmt is not optional in Go and needs no configuration; the linters here cover
+# what gofmt cannot see.
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  enable:
+    - errcheck        # §3.7: never swallow errors silently
+    - govet
+    - staticcheck
+    - unused          # §3.13: no dead code
+    - ineffassign
+    - bodyclose       # unclosed HTTP bodies leak connections
+    - contextcheck
+    - errorlint       # %w wrapping, so errors.Is/As work
+    - gosec           # §3.9
+    - misspell
+    - nilerr
+    - noctx           # every outbound request carries a context deadline
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - unconvert
+    - wrapcheck       # errors crossing a package boundary carry context
+
+  settings:
+    revive:
+      rules:
+        - name: exported          # §3.5: doc comments on exported identifiers
+        - name: var-naming
+        - name: early-return      # §3.13: guard clauses beat nested happy paths
+        - name: unreachable-code
+    gosec:
+      excludes:
+        - G104   # duplicate of errcheck
+    lll:
+      line-length: 100            # §3.13
+
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec, wrapcheck, errcheck]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes: [github.com/APPN]

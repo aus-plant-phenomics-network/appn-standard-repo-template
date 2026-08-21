@@ -1,0 +1,24 @@
+# Required for any repository producing published research outputs (§3.10).
+# GitHub renders a "Cite this repository" widget from this file.
+# Validate with: cffconvert --validate
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "{{Human-readable project title}}"
+abstract: "{{One-paragraph description of what the software does.}}"
+type: software
+authors:
+  - family-names: "{{Family name}}"
+    given-names: "{{Given names}}"
+    orcid: "https://orcid.org/{{0000-0000-0000-0000}}"
+    affiliation: "Australian Plant Phenomics Network"
+repository-code: "https://github.com/APPN/{{REPO_NAME}}"
+url: "https://github.com/APPN/{{REPO_NAME}}"
+license: {{Apache-2.0}}
+version: "0.1.0"
+date-released: "{{YYYY-MM-DD}}"
+keywords:
+  - plant-phenomics
+  - research-infrastructure
+  - appn
+# Uncomment once the release is archived and a DOI is minted (§3.10):
+# doi: "10.5281/zenodo.{{RECORD_ID}}"

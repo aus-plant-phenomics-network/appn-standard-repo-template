@@ -1,0 +1,21 @@
+# Clippy configuration (§10.1: rustfmt + Clippy).
+#
+# CI runs:  cargo clippy --all-targets --all-features -- -D warnings
+# Failing the build on lints, not just test failures (§3.11).
+
+# §3.13: functions do one thing. Beyond four levels of nesting or ~50 lines it
+# is doing too much.
+cognitive-complexity-threshold = 20
+too-many-arguments-threshold = 6      # §3.13: limit positional parameters
+too-many-lines-threshold = 50
+
+# §3.12: names predict behaviour. Single-letter bindings outside genuinely
+# generic code do not.
+single-char-binding-names-threshold = 2
+
+# §3.13: magic numbers become named constants.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+
+# Doc comments on public items (§3.5).
+missing-docs-in-crate-items = true

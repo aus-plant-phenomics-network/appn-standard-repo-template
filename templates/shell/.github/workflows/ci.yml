@@ -1,0 +1,45 @@
+# §3.11 for shell: format check → lint → tests.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: shfmt, ShellCheck and bats
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck bats
+          curl -fsSL -o /tmp/shfmt \
+            "https://github.com/mvdan/sh/releases/download/v3.10.0/shfmt_v3.10.0_linux_amd64"
+          echo "${SHFMT_SHA256}  /tmp/shfmt" | sha256sum --check
+          sudo install -m 0755 /tmp/shfmt /usr/local/bin/shfmt
+        env:
+          # Pin the binary by checksum — a downloaded tool is a supply-chain
+          # dependency like any other (§3.11).
+          SHFMT_SHA256: "{{ set this to the published sha256 of the shfmt release }}"
+
+      - name: Format check
+        run: shfmt -d $(find scripts -type f -name '*.sh')
+
+      - name: Lint
+        # ShellCheck warnings fail CI (§8).
+        run: shellcheck $(find scripts -type f -name '*.sh')
+
+      - name: Test
+        run: bats tests/

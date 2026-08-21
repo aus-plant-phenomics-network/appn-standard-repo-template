@@ -1,0 +1,18 @@
+# shfmt reads .editorconfig when no flags are given, so this file IS the
+# formatter config for shell (§8: shfmt -i 4 -ci).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{sh,bash,bats}]
+indent_style = space
+indent_size = 4              # shfmt -i 4
+binary_next_line = true      # shfmt -bn: break long && / || before the operator
+switch_case_indent = true    # shfmt -ci: indent case branches
+space_redirects = true       # shfmt -sr: `> file`, not `>file`
+keep_padding = false
+function_next_line = false   # `main() {` on one line, not Allman braces

@@ -1,0 +1,21 @@
+# ShellCheck configuration — §8: warnings fail CI.
+#
+#   shellcheck scripts/*.sh
+#
+# Disabling a check globally is a decision, not a convenience. Each entry below
+# says why. For a one-off, use an inline `# shellcheck disable=SCxxxx` directly
+# above the line, with a comment explaining it — that keeps the exception where
+# a reader will see it.
+
+# Follow `source`d files so functions defined in a shared library are known.
+external-sources=true
+source-path=SCRIPTDIR:SCRIPTDIR/lib
+
+# Treat every finding as an error so CI fails on warnings (§3.11: a warning that
+# never blocks is a warning nobody fixes).
+severity=style
+
+disable=
+    # SC2312: "consider invoking this command separately" — fires on every
+    # $(command) inside a string. Too noisy to be useful at severity=style.
+    SC2312

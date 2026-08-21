@@ -1,0 +1,44 @@
+# Language-agnostic hooks. Language templates add their own formatter/linter
+# hooks to this file — see templates/<language>/.pre-commit-config.yaml.
+#
+#   pip install pre-commit && pre-commit install
+#   pre-commit run --all-files
+#
+# Pre-commit is a convenience, not the enforcement point. CI is the enforcement
+# point (§3.11) — a hook can be skipped with --no-verify.
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  # Catches credentials the pattern-based hooks above miss. Generate the
+  # baseline once with: detect-secrets scan > .secrets.baseline
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: [--baseline, .secrets.baseline]
+
+  # Conventional Commits (§3.3), enforced at commit time.
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.0.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [feat, fix, docs, refactor, test, chore, perf, build, ci]

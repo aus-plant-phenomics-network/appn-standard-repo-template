@@ -1,0 +1,47 @@
+# Python-specific. Append the shared .gitignore (secrets, data, editors, OS)
+# from templates/shared/.gitignore.
+
+# --- Byte-compiled and caches ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+.pytype/
+.cython_debug/
+
+# --- Distribution and build ---
+build/
+dist/
+sdist/
+wheels/
+*.egg-info/
+*.egg
+.eggs/
+MANIFEST
+
+# --- Environments ---
+.venv/
+venv/
+env/
+ENV/
+.python-version.local
+
+# --- Coverage and profiling ---
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.prof
+
+# --- Notebooks (§4.4: clear outputs before committing) ---
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# --- Tooling ---
+.tox/
+.nox/
+.hypothesis/
+.pdm-python
