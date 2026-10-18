@@ -7,6 +7,7 @@
  */
 import { DatasetPageSchema, DatasetSchema, type Dataset } from './dataset-schema.js';
 import { IngestError } from './errors.js';
+import type { Logger } from './logger.js';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_PAGE_SIZE = 100;
@@ -15,16 +16,17 @@ export interface FetchOptions {
   /** Base URL of the catalogue API, without a trailing slash. */
   readonly endpoint: string;
   /** Abandon the request after this many milliseconds. */
-  readonly timeoutMs?: number;
+  readonly timeoutMs?: number | undefined;
+  /** Sent as a bearer token, if the API needs one. Never logged. */
+  readonly apiToken?: string | undefined;
+  /** Receives one line per page fetched. */
+  readonly logger?: Logger | undefined;
   /** Injected in tests; defaults to the global `fetch`. */
-  readonly fetchImpl?: typeof fetch;
+  readonly fetchImpl?: typeof fetch | undefined;
 }
 
 /** Retrieve a single dataset by its identifier. */
-export async function fetchDatasetById(
-  datasetId: string,
-  options: FetchOptions,
-): Promise<Dataset> {
+export async function fetchDatasetById(datasetId: string, options: FetchOptions): Promise<Dataset> {
   const body = await requestJson(`${options.endpoint}/datasets/${datasetId}`, options);
 
   // Validate at the boundary — never trust the shape of a response (§7).
@@ -47,6 +49,7 @@ export async function* fetchDatasetsByProject(
   pageSize: number = DEFAULT_PAGE_SIZE,
 ): AsyncGenerator<Dataset, void, undefined> {
   let pageToken: string | null = null;
+  let pageNumber = 0;
 
   do {
     const url = new URL(`${options.endpoint}/projects/${projectId}/datasets`);
@@ -61,6 +64,12 @@ export async function* fetchDatasetsByProject(
       throw new IngestError(options.endpoint, `unexpected page payload: ${parsed.error.message}`);
     }
 
+    pageNumber += 1;
+    options.logger?.info(
+      { page_number: pageNumber, record_count: parsed.data.records.length },
+      'Fetched page',
+    );
+
     yield* parsed.data.records;
     pageToken = parsed.data.nextPageToken;
   } while (pageToken !== null);
@@ -74,7 +83,10 @@ async function requestJson(url: string, options: FetchOptions): Promise<unknown>
   let response: Response;
   try {
     response = await fetchImpl(url, {
-      headers: { accept: 'application/json' },
+      headers: {
+        accept: 'application/json',
+        ...(options.apiToken === undefined ? {} : { authorization: `Bearer ${options.apiToken}` }),
+      },
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (cause) {
@@ -87,7 +99,7 @@ async function requestJson(url: string, options: FetchOptions): Promise<unknown>
   }
 
   try {
-    return (await response.json()) as unknown;
+    return await response.json();
   } catch (cause) {
     throw new IngestError(options.endpoint, 'response body was not valid JSON', { cause });
   }

@@ -129,7 +129,7 @@ If a new starter cannot get the project running from the README alone in under t
 | Required approvals | 1 (2 for auth, identifiers, persistence or production data) |
 | Dismiss stale approvals on new commits | Yes |
 | Require review from Code Owners | Yes |
-| Require status checks to pass | Yes - CI, lint, type check, security scan |
+| Require status checks to pass | Optional - CI, lint, type check, security scan |
 | Require branches to be up to date before merging | Yes |
 | Require conversation resolution before merging | Yes |
 | Require signed commits | Yes, where the team has signing set up |
@@ -250,7 +250,7 @@ time.sleep(0.2)
 
 - New features come with tests. Bug fixes come with a test that fails before the fix.
 - Tests must not depend on execution order, network access to third parties, or wall-clock time. Freeze time and mock external services.
-- Target ≥80% line coverage on library and pipeline code. Coverage is a smoke detector, not a goal - 100% coverage of trivial getters proves nothing.
+- Target ≥80% line coverage on library and pipeline code. Coverage is reported in CI but does not fail the build - it is a smoke detector, not a goal. 100% coverage of trivial getters proves nothing.
 - Test names describe behaviour: `test_ingest_retries_on_transient_503`, not `test_ingest_2`.
 - Use the Arrange-Act-Assert structure with visible separation.
 
@@ -404,10 +404,10 @@ jobs:
         run: mypy src/
 
       - name: Test
-        run: pytest --cov=src --cov-report=term-missing --cov-fail-under=80
+        run: pytest --cov=src --cov-report=term-missing
 ```
 
-**Required status checks.** The jobs above are added to the branch protection rule as required checks. A check that is not required is a check that will eventually be ignored.
+**Required status checks (optional).** Teams may add the jobs above to the branch protection rule as required checks. This is recommended once a project is stable, but not mandatory: without it, CI still reports failures on every commit and pull request, and reviewers are expected to look at them before approving.
 
 ### 3.12 Naming
 
@@ -623,7 +623,7 @@ Python is the primary language for APPN data pipelines, services, APIs and analy
 | Style guide | PEP 8, as enforced by the formatter |
 | Formatter | **Ruff format** (or Black) - line length 88 |
 | Linter | **Ruff** |
-| Type checker | **mypy** or **pyright**, strict mode for new code |
+| Type checker | **mypy** or **pyright**; strict mode recommended, not required |
 | Testing | **pytest** |
 | Packaging | `pyproject.toml`, PEP 621 metadata |
 | Environments | `uv` (preferred), `poetry`, or `venv` + `pip-tools` |

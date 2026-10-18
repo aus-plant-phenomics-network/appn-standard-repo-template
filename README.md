@@ -8,6 +8,7 @@ repositories that implement them.
 | [`APPN-Coding-Standards.md`](APPN-Coding-Standards.md) | The standard. Normative — *must* blocks a merge, *should* needs a stated reason. |
 | [`templates/`](templates/) | Starting points for new repositories, per language. |
 | [`scripts/new-repo.sh`](scripts/new-repo.sh) | Scaffolds a new repository from those templates. |
+| [`scripts/selftest.sh`](scripts/selftest.sh) | Scaffolds a throwaway repository and runs its checks — CI runs this on every template change. |
 
 ## Start a new repository
 
@@ -29,11 +30,23 @@ Then:
 2. Copy a licence: `cp licenses/LICENSE-Apache-2.0 LICENSE && rm -r licenses`
 3. Fill in the `{{PLACEHOLDER}}` markers — `grep -rnF '{{' .` finds them
 4. Enable your ecosystem in `.github/dependabot.yml`
-5. Run `make check` (or `npm run check`) before the first commit
-6. Add the CI jobs to branch protection as **required status checks**
+5. Run `make check` (or `npm run check`) before the first commit. No secrets
+   are needed for this; the tests supply their own
+6. **Python and TypeScript:** configure and run it
+   - Edit `config/config.yaml` (committed, so no secrets in it)
+   - Put secrets in `.env`: `cp .env.example .env`, set
+     `APPN_EXAMPLE__UPSTREAM__API_TOKEN`, then `set -a && source .env && set +a`
+   - Run it: `appn-example --output records.tsv` (Python, after `make install`)
+     or `npm run build && node dist/cli.js --project <id>` (TypeScript)
+   - Run the integration tests: `make test-integration` or
+     `npm run test:integration`
+7. *Optional:* add the CI jobs to branch protection as **required status checks**.
+   Without this, CI reports failures but never blocks a push or merge
 
 Each language directory has a `TEMPLATE-NOTES.md` covering the decisions you
-still have to make and what to delete.
+still have to make and what to delete — renaming the `APPN_EXAMPLE_` prefix and
+replacing the example modules among them. It is not copied into the new
+repository, so read it here: `templates/<language>/TEMPLATE-NOTES.md`.
 
 ## What the templates cover
 
@@ -54,6 +67,11 @@ data.
 
 See [`templates/README.md`](templates/README.md) for the full config index and
 the note on pinning GitHub Actions to commit SHAs.
+
+## Changing a template
+
+Run `./scripts/selftest.sh python` and `./scripts/selftest.sh typescript` before
+opening the pull request. CI runs the same thing.
 
 ## Changing the standard
 

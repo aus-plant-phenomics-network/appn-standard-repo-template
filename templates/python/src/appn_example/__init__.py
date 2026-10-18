@@ -11,17 +11,23 @@ from appn_example.errors import (
     APPNError,
     ConfigurationError,
     IngestError,
+    InvalidMeasurementError,
     InvalidReferenceCodeError,
 )
 from appn_example.ingest import SourceRecord, fetch_records
+from appn_example.phenotype import Measurement, ndvi, parse_measurements
 
 __all__ = [
     "APPNError",
     "ConfigurationError",
     "IngestError",
+    "InvalidMeasurementError",
     "InvalidReferenceCodeError",
+    "Measurement",
     "SourceRecord",
     "fetch_records",
+    "ndvi",
+    "parse_measurements",
 ]
 
 __version__ = "0.1.0"

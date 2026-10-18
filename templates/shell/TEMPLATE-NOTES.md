@@ -56,4 +56,4 @@ Bash (§8).
 
 - [ ] Set `SHFMT_SHA256` in the CI workflow to the published checksum for the pinned release
 - [ ] Replace the example script; keep the structure (`usage`, `log`, `die`, `parse_arguments`, `main "$@"`)
-- [ ] Add the check job to branch protection as a **required status check**
+- [ ] *Optional:* add the check job to branch protection as a **required status check** (blocks merges until CI passes)

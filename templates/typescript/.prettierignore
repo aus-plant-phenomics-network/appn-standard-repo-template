@@ -10,3 +10,10 @@ pnpm-lock.yaml
 CHANGELOG.md
 playwright-report/
 test-results/
+
+# Shared, language-agnostic files from templates/shared. They are formatted by
+# hand, identically in every APPN repository whatever its language, and are
+# full of {{PLACEHOLDERS}} whose filled-in length Prettier cannot predict.
+*.md
+CITATION.cff
+.github/

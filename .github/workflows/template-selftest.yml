@@ -1,0 +1,55 @@
+# Scaffolds a fresh repository from each template and runs that repository's own
+# checks, exactly as its first user would. A template that would hand someone a
+# repository failing its own CI fails here instead.
+#
+# Run the same thing locally with:  ./scripts/selftest.sh python|typescript
+name: Template self-test
+
+on:
+  pull_request:
+    paths:
+      - "templates/**"
+      - "scripts/**"
+      - ".github/workflows/template-selftest.yml"
+  push:
+    branches: [main]
+    paths:
+      - "templates/**"
+      - "scripts/**"
+      - ".github/workflows/template-selftest.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python template
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+      - uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38  # v5.4.0
+        with:
+          python-version-file: "templates/python/.python-version"
+
+      - name: Scaffold and check
+        run: ./scripts/selftest.sh python "${RUNNER_TEMP}"
+
+  typescript:
+    name: TypeScript template
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+      - uses: actions/setup-node@v4  # TODO(pin): replace with the full commit SHA — see templates/README.md
+        with:
+          node-version-file: "templates/typescript/.nvmrc"
+
+      - name: Scaffold and check
+        run: ./scripts/selftest.sh typescript "${RUNNER_TEMP}"

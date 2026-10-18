@@ -25,7 +25,7 @@ function stubFetch(...responses: Response[]): typeof fetch {
   for (const response of responses) {
     impl.mockResolvedValueOnce(response);
   }
-  return impl as unknown as typeof fetch;
+  return impl;
 }
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -41,7 +41,10 @@ describe('fetchDatasetById', () => {
     const fetchImpl = stubFetch(jsonResponse(sampleDataset));
 
     // Act
-    const dataset = await fetchDatasetById(sampleDataset.datasetId, { endpoint: ENDPOINT, fetchImpl });
+    const dataset = await fetchDatasetById(sampleDataset.datasetId, {
+      endpoint: ENDPOINT,
+      fetchImpl,
+    });
 
     // Assert
     expect(dataset.referenceCode).toBe('APN-000123');
@@ -80,7 +83,10 @@ describe('fetchDatasetsByProject', () => {
 
     // Act
     const collected = [];
-    for await (const dataset of fetchDatasetsByProject('project-1', { endpoint: ENDPOINT, fetchImpl })) {
+    for await (const dataset of fetchDatasetsByProject('project-1', {
+      endpoint: ENDPOINT,
+      fetchImpl,
+    })) {
       collected.push(dataset.datasetId);
     }
 

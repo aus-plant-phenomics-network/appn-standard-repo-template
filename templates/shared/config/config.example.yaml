@@ -1,4 +1,7 @@
 # Example configuration. NEVER put real secrets in this directory (§3.1, §3.9).
+#
+# Illustrative shape only. The Python and TypeScript templates replace this file
+# with a config/config.yaml that their code actually loads and validates.
 # The shape must be identical across environments; only values change (§9.1).
 #
 # Validated against a schema at startup — the application fails immediately, and

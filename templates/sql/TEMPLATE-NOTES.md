@@ -65,4 +65,4 @@ SQLFluff cannot check these, so they stay review items (§3.4):
 - [ ] Decide leading vs trailing commas and set `line_position` once, repo-wide
 - [ ] Replace the example models with real ones; keep the naming pattern
 - [ ] Add `profiles.yml` for the CI target (credentials from Actions secrets)
-- [ ] Add the lint and build jobs to branch protection as **required status checks**
+- [ ] *Optional:* add the lint and build jobs to branch protection as **required status checks** (blocks merges until CI passes)

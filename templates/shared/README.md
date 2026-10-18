@@ -34,11 +34,16 @@ The minimal command that does something useful:
 
 ## Configure
 
+Settings live in `config/config.yaml` (committed, no secrets). Any key can be
+overridden from the environment as `{{APPN_EXAMPLE}}__<SECTION>__<KEY>`;
+secrets come from the environment only.
+
 | Variable | Required | Default | Purpose |
 |---|---|---|---|
-| `{{APPN_EXAMPLE_ENDPOINT}}` | Yes | — | {{Base URL of the upstream catalogue API}} |
-| `{{APPN_EXAMPLE_TIMEOUT_SECONDS}}` | No | `30` | {{Per-request timeout}} |
-| `{{LOG_LEVEL}}` | No | `INFO` | {{Logging verbosity}} |
+| `{{APPN_EXAMPLE__UPSTREAM__API_TOKEN}}` | Yes | — | {{Bearer token for the upstream API. Secret}} |
+| `{{APPN_EXAMPLE_CONFIG}}` | No | `config/config.yaml` | {{Config file to load}} |
+| `{{APPN_EXAMPLE__APP__LOG_LEVEL}}` | No | `INFO` | {{Logging verbosity}} |
+| `{{APPN_EXAMPLE__APP__LOG_FORMAT}}` | No | `json` | {{`json` for log aggregation, `text` for local reading}} |
 
 Copy `.env.example` to `.env` and fill it in. `.env` is git-ignored and must
 never be committed.

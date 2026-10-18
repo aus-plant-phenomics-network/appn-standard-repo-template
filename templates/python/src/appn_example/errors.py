@@ -50,3 +50,19 @@ class InvalidReferenceCodeError(APPNError):
         """
         self.value = value
         super().__init__(f"Not a valid reference code: {value!r}")
+
+
+class InvalidMeasurementError(APPNError):
+    """A measurement failed validation: out of range, malformed, or incomplete."""
+
+    def __init__(self, row_number: int, reason: str) -> None:
+        """Record which row failed and why.
+
+        Args:
+            row_number: 1-based position of the row in its source, so the
+                message points straight at the line to fix.
+            reason: Human-readable description of what was wrong.
+        """
+        self.row_number = row_number
+        self.reason = reason
+        super().__init__(f"Row {row_number}: {reason}")

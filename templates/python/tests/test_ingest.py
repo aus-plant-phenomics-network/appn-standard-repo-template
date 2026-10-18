@@ -16,7 +16,9 @@ from appn_example.ingest import fetch_records, parse_reference_code
 ENDPOINT = "https://catalogue.invalid/api/v1/records"
 
 
-def test_fetch_records_follows_page_token(stub_catalogue_endpoint: httpx.Client) -> None:
+def test_fetch_records_follows_page_token(
+    stub_catalogue_endpoint: httpx.Client,
+) -> None:
     # Arrange — the stub serves two pages linked by next_page_token.
 
     # Act

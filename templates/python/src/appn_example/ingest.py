@@ -73,6 +73,7 @@ def fetch_records(
     page_size: int = DEFAULT_PAGE_SIZE,
     *,
     timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    api_token: str | None = None,
     client: httpx.Client | None = None,
 ) -> Iterator[SourceRecord]:
     """Yield every record available from an upstream catalogue API.
@@ -85,6 +86,8 @@ def fetch_records(
         endpoint: Base URL of the catalogue API.
         page_size: Records requested per page.
         timeout: Per-request timeout in seconds.
+        api_token: Bearer token sent with each request, if the API needs one.
+            Ignored when ``client`` is given: that client owns its own auth.
         client: HTTP client to use. Injected in tests; a client scoped to this
             call is created and closed when omitted.
 
@@ -95,7 +98,8 @@ def fetch_records(
         IngestError: If the endpoint returns a malformed or error response.
     """
     owned_client = client is None
-    active_client = client or httpx.Client(timeout=timeout)
+    headers = {"Authorization": f"Bearer {api_token}"} if api_token else {}
+    active_client = client or httpx.Client(timeout=timeout, headers=headers)
     try:
         yield from _paginate(active_client, endpoint, page_size)
     finally:
@@ -127,15 +131,25 @@ def _paginate(
         # Lazy %-style formatting in logging calls; the string is only built if
         # the level is enabled (§4.2). Never log the payload itself — it may
         # carry embargoed data (§3.7).
-        logger.info("Fetched page %d with %d records", page_number, len(records))
+        logger.info(
+            "Fetched page %d with %d records",
+            page_number,
+            len(records),
+            extra={"page_number": page_number, "record_count": len(records)},
+        )
 
         for record in records:
             yield _to_source_record(endpoint, record)
 
-        page_token = payload.get("next_page_token")
-        if not page_token:
-            logger.info("Ingest complete after %d pages", page_number)
+        next_token = payload.get("next_page_token")
+        if not isinstance(next_token, str) or not next_token:
+            logger.info(
+                "Ingest complete after %d pages",
+                page_number,
+                extra={"page_count": page_number},
+            )
             return
+        page_token = next_token
 
 
 def _get_page(
@@ -157,14 +171,17 @@ def _get_page(
         raise IngestError(endpoint, "response body was not valid JSON") from exc
 
     if not isinstance(payload, dict):
-        raise IngestError(endpoint, f"expected a JSON object, got {type(payload).__name__}")
+        actual = type(payload).__name__
+        raise IngestError(endpoint, f"expected a JSON object, got {actual}")
     return payload
 
 
 def _to_source_record(endpoint: str, record: object) -> SourceRecord:
     """Convert one raw record into a :class:`SourceRecord`."""
     if not isinstance(record, dict):
-        raise IngestError(endpoint, f"expected a record object, got {type(record).__name__}")
+        raise IngestError(
+            endpoint, f"expected a record object, got {type(record).__name__}"
+        )
 
     try:
         return SourceRecord(

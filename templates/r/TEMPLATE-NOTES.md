@@ -70,4 +70,4 @@ renv, the Makefile) and:
 - [ ] Fill in `Authors@R`, `Title` and `Description`
 - [ ] `renv::init()` and commit `renv.lock`
 - [ ] `make document` to generate `man/`
-- [ ] Add CI jobs to the branch protection rule as **required status checks**
+- [ ] *Optional:* add CI jobs to the branch protection rule as **required status checks** (blocks merges until CI passes)

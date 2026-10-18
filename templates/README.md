@@ -40,6 +40,20 @@ you still have to fill in. Languages: `python`, `typescript`, `r`, `sql`,
 Doing it by hand is two `cp` commands and a `cat` — the script exists so nobody
 forgets the `.gitignore` merge.
 
+## Testing the templates themselves
+
+`../scripts/selftest.sh python` (or `typescript`) scaffolds a fresh repository
+into a temporary directory and runs its own checks: lint, format, type check,
+unit tests, integration tests, and for TypeScript the build. The
+`Template self-test` workflow runs both on every pull request that touches
+`templates/` or `scripts/`, so a template change that would break new
+repositories is caught before anyone copies it.
+
+The Python and TypeScript templates share one convention for configuration
+(`config/config.yaml` plus `APPN_EXAMPLE__SECTION__KEY` environment overrides,
+secrets from the environment only) and for logs (JSON lines on stderr with the
+same field names). See each `TEMPLATE-NOTES.md`.
+
 ## Formatter and linter configs at a glance
 
 Formatting is enforced by tooling, not by humans in review (§2.5, §3.4).
@@ -47,7 +61,7 @@ Formatting is enforced by tooling, not by humans in review (§2.5, §3.4).
 | Language | Formatter | Config lives in | Linter | Config lives in |
 |---|---|---|---|---|
 | Python | **Black** *or* Ruff format | `python/pyproject.toml` → `[tool.black]` / `[tool.ruff.format]` | Ruff | `python/pyproject.toml` → `[tool.ruff.lint]` |
-| Python types | — | — | mypy (strict) | `python/pyproject.toml` → `[tool.mypy]` |
+| Python types | — | — | mypy (strict optional) | `python/pyproject.toml` → `[tool.mypy]` |
 | TypeScript | Prettier | `typescript/.prettierrc.json` | ESLint + typescript-eslint | `typescript/eslint.config.js` |
 | R | styler | `r/.Rprofile` (styler has no config file) | lintr | `r/.lintr` |
 | SQL | SQLFluff | `sql/.sqlfluff` | SQLFluff (same tool) | `sql/.sqlfluff` |

@@ -198,12 +198,29 @@ main() {
     # TEMPLATE-NOTES.md documents the template, not the new repository.
     rm -f "${target_dir}/TEMPLATE-NOTES.md"
 
+    # A language overlay that ships a real, loaded config/config.yaml replaces
+    # the shared illustrative example, so the new repository has one config file.
+    if [[ -f "${target_dir}/config/config.yaml" ]]; then
+        rm -f "${target_dir}/config/config.example.yaml"
+    fi
+
     log "Done. Next:"
     log "  1. cd ${target_dir} && git init && git branch -M main"
     log "  2. cp licenses/<your-licence> LICENSE && rm -r licenses"
     log "  3. Fill in README.md, CITATION.cff and .github/CODEOWNERS"
     log "  4. Enable the right ecosystem in .github/dependabot.yml"
     log "  5. Run the project's 'make check' (or 'npm run check') before the first commit"
+
+    case "${language}" in
+        python | typescript)
+            log "  6. Configure: edit config/config.yaml (no secrets), then for secrets:"
+            log "       cp .env.example .env   # set APPN_EXAMPLE__UPSTREAM__API_TOKEN"
+            log "       set -a && source .env && set +a"
+            ;;
+    esac
+    if [[ "${language}" != none ]]; then
+        log "Remaining decisions (rename, what to delete): ${TEMPLATE_DIR}/${language}/TEMPLATE-NOTES.md"
+    fi
 }
 
 main "$@"

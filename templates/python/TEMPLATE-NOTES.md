@@ -12,8 +12,9 @@ universal requirements in §3.
 | `Makefile` | `make check` runs exactly what CI runs (§3.11) |
 | `.pre-commit-config.yaml` | Formatter, linter, type check and secret detection on commit |
 | `.github/workflows/ci.yml` | lint → format check → type check → test → build → integration |
-| `src/appn_example/` | Package laid out per §3.1, demonstrating the §4.2 conventions |
-| `tests/` | Mirrors `src/`; Arrange-Act-Assert, behaviour-describing names |
+| `config/config.yaml` | Non-secret settings, loaded and validated by `config.py` — see *Configuration* below |
+| `src/appn_example/` | Package laid out per §3.1, demonstrating the §4.2 conventions. `cli.py` is the entry point; `structured_logging.py` JSON logging; `phenotype.py` the scientific-code example |
+| `tests/` | Mirrors `src/`; Arrange-Act-Assert, behaviour-describing names. `tests/integration/` runs the CLI against a real local HTTP server (`make test-integration`) |
 
 ## First steps
 
@@ -49,6 +50,37 @@ Whichever you pick, **line length must stay 88** in both config blocks (§3.13),
 and the linter must not also police formatting: `E501` and the quote/indent
 rules are already in Ruff's `ignore` list for exactly this reason.
 
+## Configuration
+
+Settings live in `config/config.yaml`, committed and **secret-free** (§3.9).
+`config.py` loads it, applies environment overrides, and validates the result
+with pydantic before anything else runs:
+
+| Source | Example | Wins over |
+|---|---|---|
+| Environment | `APPN_EXAMPLE__UPSTREAM__TIMEOUT_SECONDS=60` | the file |
+| File | `upstream.timeout_seconds: 30` | defaults in the model |
+
+- Secrets come from the environment only. `upstream.api_token` is read from
+  `APPN_EXAMPLE__UPSTREAM__API_TOKEN`; putting it in the file is a startup error.
+- Unknown keys are errors, so a typo cannot be silently ignored.
+- Error messages name the key but never echo the value, so a misplaced secret
+  does not end up in a log.
+- Use another file with `--config path` or `APPN_EXAMPLE_CONFIG=path`.
+
+## Logging
+
+`structured_logging.py` writes one JSON object per line to stderr, leaving
+stdout for program output. Library modules just use
+`logging.getLogger(__name__)`; anything in `extra=` becomes a JSON field, and
+`log_context(run_id=...)` adds fields to every line in a block. Set
+`app.log_format: "text"` for a readable single-line format during local
+development.
+
+Credential-like fields (`token`, `password`, `authorization`, ...) are
+redacted, including inside nested dicts. That is a safety net, not a licence
+(§3.7).
+
 ## Environment management
 
 §4.1 prefers `uv`. The template uses plain `pip install -e ".[dev]"` so it works
@@ -66,7 +98,9 @@ Commit the lockfile whichever tool you use (§3.8).
 - [ ] Rename the package and update `[project] name`
 - [ ] Fill in `[project] description`, authors and URLs
 - [ ] Pick a formatter and delete the other
-- [ ] Delete the `integration` CI job if there are no external boundaries
+- [ ] Replace `phenotype.py` with your own domain code, keeping a reference-value test and a validation test for it
+- [ ] Rename the `APPN_EXAMPLE_` environment prefix in `config.py` to match the project
+- [ ] Add service containers (e.g. Postgres) to the `integration` CI job when the project gains them
 - [ ] Generate a `detect-secrets` baseline: `detect-secrets scan > .secrets.baseline`
 - [ ] Enable the `pip` ecosystem in `.github/dependabot.yml`
-- [ ] Add CI jobs to the branch protection rule as **required status checks**
+- [ ] *Optional:* add CI jobs to the branch protection rule as **required status checks** (blocks merges until CI passes)

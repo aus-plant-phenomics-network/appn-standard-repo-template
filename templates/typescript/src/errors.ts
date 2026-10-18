@@ -30,3 +30,16 @@ export class InvalidReferenceCodeError extends AppnError {
     super(`Not a valid reference code: ${JSON.stringify(value)}`);
   }
 }
+
+/** Configuration is missing, malformed, or invalid. Raised at startup (§3.7). */
+export class ConfigurationError extends AppnError {}
+
+/** A measurement failed validation: out of range, malformed, or incomplete. */
+export class InvalidMeasurementError extends AppnError {
+  constructor(
+    readonly rowNumber: number,
+    readonly reason: string,
+  ) {
+    super(`Row ${String(rowNumber)}: ${reason}`);
+  }
+}

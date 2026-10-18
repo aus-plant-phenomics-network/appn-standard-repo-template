@@ -1,7 +1,7 @@
 # Everything CI runs, a developer can run with one command (§3.11).
 # CI calls these same targets, so local and CI behaviour cannot drift.
 .DEFAULT_GOAL := help
-.PHONY: help install format format-black lint typecheck test check clean
+.PHONY: help install format format-black lint typecheck test test-integration check clean
 
 PYTHON ?= python3
 SRC := src tests
@@ -30,6 +30,9 @@ typecheck:  ## Static type check
 
 test:  ## Run the test suite with coverage
 	pytest
+
+test-integration:  ## Run only the integration tests
+	pytest -m integration --no-cov
 
 check: lint typecheck test  ## Everything CI runs. Run this before opening a PR.
 	ruff format --check .

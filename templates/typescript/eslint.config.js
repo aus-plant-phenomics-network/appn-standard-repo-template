@@ -4,12 +4,15 @@
 // eslint-config-prettier (applied last) switches off anything that would
 // conflict. Reviewers do not comment on formatting either (§3.4).
 import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
-export default tseslint.config(
+export default defineConfig(
   {
-    ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'playwright-report/**'],
+    // tests/e2e is linted once @playwright/test is installed: remove it from here
+    // and from the tsconfig.json exclude list together.
+    ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'playwright-report/**', 'tests/e2e/**'],
   },
 
   js.configs.recommended,
@@ -22,7 +25,8 @@ export default tseslint.config(
   {
     languageOptions: {
       parserOptions: {
-        projectService: true,
+        // This file is plain JS outside tsconfig.json; everything else is in it.
+        projectService: { allowDefaultProject: ['eslint.config.js'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -67,10 +71,7 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
-      'no-warning-comments': [
-        'warn',
-        { terms: ['todo', 'fixme'], location: 'start' },
-      ],
+      'no-warning-comments': ['warn', { terms: ['todo', 'fixme'], location: 'start' }],
 
       // --- §3.7: print() is not logging; console is not logging either -----
       'no-console': ['error', { allow: ['warn', 'error'] }],
@@ -98,12 +99,18 @@ export default tseslint.config(
 
   // Tests: relax the rules that only make sense in production code.
   {
-    files: ['**/*.test.ts', '**/*.spec.ts', 'tests/**/*.ts'],
+    files: ['**/*.test.ts', '**/*.spec.ts', 'tests/**/*.ts', '*.config.ts'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-unsafe-assignment': 'off',
       'no-console': 'off',
     },
+  },
+
+  // Tool config files: ESLint, Vitest and friends load the default export.
+  {
+    files: ['*.config.js', '*.config.ts'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
 
   // Must come last — turns off every rule Prettier already handles.
