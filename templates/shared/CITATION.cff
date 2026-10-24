@@ -11,8 +11,8 @@ authors:
     given-names: "{{Given names}}"
     orcid: "https://orcid.org/{{0000-0000-0000-0000}}"
     affiliation: "Australian Plant Phenomics Network"
-repository-code: "https://github.com/APPN/{{REPO_NAME}}"
-url: "https://github.com/APPN/{{REPO_NAME}}"
+repository-code: "https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}"
+url: "https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}"
 license: {{Apache-2.0}}
 version: "0.1.0"
 date-released: "{{YYYY-MM-DD}}"

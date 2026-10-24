@@ -10,7 +10,7 @@
   "packageManager": "npm@10.9.2",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/APPN/{{REPO_NAME}}.git"
+    "url": "git+https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}.git"
   },
   "exports": {
     ".": {

@@ -25,5 +25,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release.
 
-[Unreleased]: https://github.com/APPN/{{REPO_NAME}}/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/APPN/{{REPO_NAME}}/releases/tag/v0.1.0
+[Unreleased]: https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}/releases/tag/v0.1.0
