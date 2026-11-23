@@ -19,7 +19,7 @@ Contact: **{{role-based address, e.g. data-platform@appn.org.au}}**
 Requires **{{runtime and version, e.g. Python 3.12}}**.
 
 ```bash
-git clone https://github.com/APPN/{{REPO_NAME}}.git
+git clone https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}.git
 cd {{REPO_NAME}}
 {{install command}}
 ```

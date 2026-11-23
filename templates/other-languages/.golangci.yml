@@ -54,4 +54,4 @@ formatters:
     - goimports
   settings:
     goimports:
-      local-prefixes: [github.com/APPN]
+      local-prefixes: [github.com/aus-plant-phenomics-network]

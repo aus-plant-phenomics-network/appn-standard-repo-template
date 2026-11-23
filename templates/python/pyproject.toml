@@ -58,10 +58,10 @@ dev = [
 appn-example = "appn_example.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/APPN/{{REPO_NAME}}"
-Repository = "https://github.com/APPN/{{REPO_NAME}}"
-Issues = "https://github.com/APPN/{{REPO_NAME}}/issues"
-Changelog = "https://github.com/APPN/{{REPO_NAME}}/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}"
+Repository = "https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}"
+Issues = "https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}/issues"
+Changelog = "https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/appn_example"]

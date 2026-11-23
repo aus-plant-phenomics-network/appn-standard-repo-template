@@ -1,6 +1,6 @@
 # Contributing to {{REPO_NAME}}
 
-This project follows the [APPN Coding Standards](https://github.com/APPN/{{STANDARDS_REPO}}/blob/main/APPN-Coding-Standards.md).
+This project follows the [APPN Coding Standards](https://github.com/aus-plant-phenomics-network/{{STANDARDS_REPO}}/blob/main/APPN-Coding-Standards.md).
 That guide is normative; this file covers what is specific to this repository.
 
 ## Local setup

@@ -4,7 +4,7 @@
 
 **Do not open a public issue for a security problem.**
 
-Report privately through GitHub's [private vulnerability reporting](https://github.com/APPN/{{REPO_NAME}}/security/advisories/new)
+Report privately through GitHub's [private vulnerability reporting](https://github.com/aus-plant-phenomics-network/{{REPO_NAME}}/security/advisories/new)
 (Security tab → Report a vulnerability), or email **{{security contact address}}**.
 
 Please include:
